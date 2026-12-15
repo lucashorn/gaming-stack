@@ -1,18 +1,27 @@
 # Componentes de terceiros
 
-Este diretório e a pasta `css-server/mods/` reúnem software que **não foi escrito por este projeto**.
-Cada componente continua sob a licença e os direitos de seus autores.
+Este repositório **não redistribui** código ou binários de terceiros, com uma exceção (WarMod, abaixo).
+Tudo é baixado das fontes dos autores durante o `docker compose build`. Cada componente continua sob a
+licença e os direitos de seus autores, que você aceita ao fazer o build.
 
-| Componente | Onde está | Autor / origem | Licença |
-|---|---|---|---|
-| **CSSDM** (Counter-Strike Source Deathmatch) | binários em `css-server/mods/`; código-fonte completo em `third-party/cssdm/` | David "BAILOPAN" Anderson / AlliedModders — <https://github.com/alliedmodders/cssdm> (commit `72440d6`) | **GPL v2** — texto em `third-party/cssdm/license.txt` |
-| **GunGame:SM** | apenas binários `.smx` e traduções em `css-server/mods/` | altexdim — <https://github.com/altexdim/sourcemod-plugin-gungame> · tópico <https://forums.alliedmods.net/showthread.php?t=93977> | **Não declarada** pelo autor (o repositório não traz arquivo de licença) |
-| **WarMod** | `css-server/plugins/warmod.sp` (com pequena correção de compilação) e `warmod.inc` | Criador original: Twelve-60 (GameTech); porte para SourceMod atual: @TheNomUser (conforme cabeçalho do arquivo) | **Não declarada** nos arquivos |
-| **Metamod:Source**, **SourceMod** | baixados no build, não versionados | AlliedModders | Zlib/libpng (Metamod), GPL v3 (SourceMod) |
-| **Counter-Strike: Source**, **Urban Terror** | baixados no build, não versionados | Valve, FrozenSand | Proprietárias |
+| Componente | Baixado de | Licença |
+|---|---|---|
+| **Counter-Strike: Source** | Valve, via SteamCMD (AppID 232330) | Proprietária (Steam Subscriber Agreement) |
+| **Urban Terror 4.3.4** | FrozenSand — <https://www.urbanterror.info/downloads/> | Proprietária (FrozenSand) |
+| **Metamod:Source**, **SourceMod** | AlliedModders — <https://www.sourcemod.net> | Zlib/libpng (Metamod), GPL v3 (SourceMod) |
+| **CSSDM** (Deathmatch) | Release oficial `v2.1.6-git326` — <https://github.com/alliedmodders/cssdm/releases> | GPL v2 |
+| **GunGame:SM** | Repositório do autor (altexdim), commit fixado — <https://github.com/altexdim/sourcemod-plugin-gungame> · tópico <https://forums.alliedmods.net/showthread.php?t=93977> | Não declarada pelo autor |
 
-## Observações
+## Incluído neste repositório
 
-- **CSSDM (GPL v2):** o código-fonte correspondente aos binários distribuídos está em `third-party/cssdm/`. Os arquivos continuam GPL v2; o resto deste repositório não é afetado por ela.
-- **GunGame:SM e WarMod:** como não há licença declarada, os direitos de redistribuição não estão explícitos. Os arquivos estão aqui apenas para uso neste servidor. Se o autor ou um detentor de direitos pedir a remoção, eles serão retirados. O código-fonte e a documentação oficiais estão no link acima.
-- Os plugins escritos para este projeto (`mapmode_switch`, `warmod_mapvote`, `bot_balancer`, etc.) estão em `css-server/plugins/`.
+- `css-server/plugins/` — plugins SourceMod escritos para este projeto (`mapmode_switch`, `warmod_mapvote`,
+  `bot_balancer`, `dm_*`, `gungame_mapvote_cmd`, `gungame_random_spawn`).
+- `css-server/plugins/warmod.sp` e `warmod.inc` — **WarMod** (criador original: Twelve-60 / GameTech; porte para o
+  SourceMod atual: @TheNomUser, conforme o cabeçalho do arquivo), com uma pequena correção de compilação.
+  O projeto original não declara licença nos arquivos; se o autor pedir a remoção, ela será feita.
+- `data/css/cstrike/cfg/{gungame,cssdm}/` — arquivos de configuração desses modos.
+- `web-panel/app/cstrike/maps/` — mapas comunitários, pertencentes aos seus autores.
+
+## Versões
+
+Para mudar as versões baixadas: `docker compose build --build-arg CSSDM_TAG=... --build-arg GUNGAME_COMMIT=... --build-arg SM_BRANCH=... css-server`.

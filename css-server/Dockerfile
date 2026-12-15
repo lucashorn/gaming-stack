@@ -62,8 +62,22 @@ RUN set -e; \
         cp disabled/$p.smx . ; \
     done
 
-# GunGame:SM e CSSDM (plugins de terceiros, GPL) - necessários para os modos _gg / _dm
-COPY --chown=steam:steam mods/ /home/steam/css/cstrike/
+# ------------------------------------------------------------
+# Modos GunGame (_gg) e Deathmatch (_dm), baixados das fontes dos autores:
+#  - CSSDM: release oficial da AlliedModders (GPL v2), build para o SourceMod acima
+#  - GunGame:SM: repositório do autor (altexdim), fixado em um commit; usa os
+#    .smx publicados por ele no próprio repositório
+# ------------------------------------------------------------
+ARG CSSDM_TAG=v2.1.6-git326
+ARG GUNGAME_COMMIT=f631f436037b3cb1d85af684441dfc66c4614a82
+RUN set -e; \
+    cd /home/steam/css/cstrike; \
+    curl -fsSL "https://github.com/alliedmodders/cssdm/releases/download/${CSSDM_TAG}/cssdm-${CSSDM_TAG#v}-sm${SM_BRANCH}-linux.tar.gz" | tar xz; \
+    mkdir -p /tmp/gungame; \
+    curl -fsSL "https://codeload.github.com/altexdim/sourcemod-plugin-gungame/tar.gz/${GUNGAME_COMMIT}" | tar xz -C /tmp/gungame --strip-components=1; \
+    cp /tmp/gungame/addons/sourcemod/plugins/gungame*.smx addons/sourcemod/plugins/; \
+    cp /tmp/gungame/addons/sourcemod/translations/*.txt addons/sourcemod/translations/; \
+    rm -rf /tmp/gungame
 
 COPY --chown=steam:steam plugins/ /tmp/plugins/
 RUN set -e; \

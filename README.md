@@ -50,7 +50,8 @@ Este repositório contém **apenas o código e as configurações** — o "cére
 | Componente | Fonte oficial | Quando baixa |
 |---|---|---|
 | Counter-Strike: Source Dedicated Server (~1.5 GB) | Valve via **SteamCMD** (AppID `232330`, login anônimo) | build do `css-server` |
-| Metamod:Source e SourceMod | [AlliedModders](https://www.sourcemod.net) | build do `css-server` |
+| Metamod:Source, SourceMod e CSSDM | [AlliedModders](https://www.sourcemod.net) | build do `css-server` |
+| GunGame:SM | [Repositório do autor](https://github.com/altexdim/sourcemod-plugin-gungame) | build do `css-server` |
 | Urban Terror 4.3.4 (~1.4 GB) | [FrozenSand / urbanterror.info](https://www.urbanterror.info/downloads/) | build do `urbanterror` |
 
 Ao fazer o build você aceita os termos de uso de cada um (Steam Subscriber Agreement para o servidor da Valve, licença do Urban Terror etc.). Também **não** estão incluídos: thumbnails de mapas/logos dos jogos, bancos de dados, avatares e logs. Os mapas customizados comunitários estão incluídos (veja [Mapas customizados](#%EF%B8%8F-mapas-customizados-fastdl)).
@@ -285,7 +286,7 @@ Como funciona:
 
 ## 🔫 Modos GunGame e Deathmatch
 
-Os plugins **GunGame:SM** e **CSSDM** (de terceiros; veja [`third-party/LICENSES.md`](third-party/LICENSES.md)) já vêm junto em `css-server/mods/` e são instalados automaticamente no 1º boot, junto com as configs em `data/css/cstrike/cfg/{gungame,cssdm}/` e os sons do GunGame no FastDL. Não há nada para instalar à parte.
+Os plugins **GunGame:SM** e **CSSDM** são de terceiros e **não estão no repositório**: o `build` do `css-server` baixa o CSSDM da release oficial da AlliedModders e o GunGame:SM do repositório do autor (commit fixado) — veja [`third-party/LICENSES.md`](third-party/LICENSES.md). As configurações ficam em `data/css/cstrike/cfg/{gungame,cssdm}/` e os sons do GunGame vão pelo FastDL. Não há nada para instalar à parte.
 
 - Mapas terminados em **`_gg`** (ex.: `de_dust2_cc_gg`) rodam como GunGame; mapas terminados em **`_dm`** (ex.: `de_dust2_cc_dm`), como Deathmatch. O plugin `mapmode_switch` desliga o WarMod nesses modos e religa nos demais.
 - Esses mapas estão em `web-panel/app/cstrike/maps/` (veja [Mapas customizados](#%EF%B8%8F-mapas-customizados-fastdl)).
@@ -305,15 +306,14 @@ gaming-stack/
 ├── css-server/
 │   ├── Dockerfile              # SteamCMD + Metamod + SourceMod + compila plugins
 │   ├── entrypoint.sh           # Gera zz_stack_env.cfg a partir do .env
-│   ├── plugins/                # Fontes dos plugins SourceMod próprios
-│   └── mods/                   # GunGame:SM + CSSDM (binários de terceiros)
+│   └── plugins/                # Fontes dos plugins SourceMod próprios
 ├── urbanterror/
 │   ├── Dockerfile              # Baixa o Urban Terror do CDN oficial
 │   └── entrypoint.sh
 ├── web-panel/
 │   ├── Dockerfile
 │   └── app/                    # Painel: server.py, core/, cs/, urban/, js/, templates/
-├── third-party/                # Licenças e código-fonte do CSSDM (GPL v2)
+├── third-party/                # Licenças e origem dos componentes de terceiros
 └── data/                       # Configs editáveis (montadas como volume)
     ├── css/cstrike/cfg/        # server.cfg, warmod/, sourcemod/, gungame/, cssdm/
     ├── urt/q3ut4/              # server.cfg, mapcycle.txt
