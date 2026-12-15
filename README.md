@@ -100,7 +100,7 @@ docker compose version
 ### 2. Baixe o projeto
 
 ```bash
-git clone https://github.com/lucashorn/UrbanVote.git gaming-stack
+git clone https://github.com/lucashorn/gaming-stack.git gaming-stack
 cd gaming-stack
 ```
 
@@ -153,7 +153,7 @@ git --version
 ### 2. Baixe o projeto
 
 ```powershell
-git clone https://github.com/lucashorn/UrbanVote.git gaming-stack
+git clone https://github.com/lucashorn/gaming-stack.git gaming-stack
 cd gaming-stack
 ```
 
