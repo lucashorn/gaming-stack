@@ -85,6 +85,18 @@ router = Router()
 import http.server
 
 class BaseServerHandler(http.server.SimpleHTTPRequestHandler):
+    # A imagem python:slim não tem /etc/mime.types: sem isso .webp/.bz2/.bsp saem
+    # como application/octet-stream.
+    extensions_map = {
+        **http.server.SimpleHTTPRequestHandler.extensions_map,
+        ".webp": "image/webp",
+        ".bz2": "application/x-bzip2",
+        ".bsp": "application/octet-stream",
+        ".svg": "image/svg+xml",
+        ".js": "application/javascript",
+        ".json": "application/json",
+    }
+
     def end_cors(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
