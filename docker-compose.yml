@@ -7,10 +7,10 @@
 # ============================================================
 #
 # ⚙️  CONFIGURE ANTES DE SUBIR:
-#   1) Rode ./init.sh (Linux/WSL) ou .\init.ps1 (Windows) uma vez
-#   2) Copie .env.example para .env e defina RCON_PASSWORD
-#   3) Edite o sv_downloadurl em data/css/cstrike/cfg/server.cfg
-#      → sv_downloadurl "http://SEU_IP:8085/cstrike/"
+#   1) Rode ./init.sh (Linux/WSL) ou .\init.ps1 (Windows) uma vez (cria o .env)
+#   2) Edite o .env: RCON_PASSWORD, ADMIN_PASSWORD, SERVER_IP e opcionais
+#      (senha RCON, IP do FastDL e nomes dos servidores são aplicados
+#       automaticamente nos cfgs a cada start - não edite os .cfg para isso)
 #   Windows/macOS (Docker Desktop): use também o override
 #      docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
 # ============================================================
@@ -44,6 +44,11 @@ services:
       - CSS_MAP=${CSS_MAP:-de_dust2}
       - CSS_MAXPLAYERS=${CSS_MAXPLAYERS:-14}
       - CSS_PORT=27015
+      - CSS_HOSTNAME=${CSS_HOSTNAME:-Gaming Stack - CS:S}
+      - CSS_SV_PASSWORD=${CSS_SV_PASSWORD:-}
+      - RCON_PASSWORD=${RCON_PASSWORD:-changeme}
+      - SERVER_IP=${SERVER_IP:-}
+      - UPDATE_ON_START=${UPDATE_ON_START:-0}
     depends_on:
       - web-panel
 
@@ -59,6 +64,11 @@ services:
     ports:
       - "27960:27960/udp"
       - "27960:27960/tcp"
+    environment:
+      - URT_HOSTNAME=${URT_HOSTNAME:-Gaming Stack - Urban Terror}
+      - URT_PASSWORD=${URT_PASSWORD:-}
+      - URT_MAXCLIENTS=${URT_MAXCLIENTS:-12}
+      - RCON_PASSWORD=${RCON_PASSWORD:-changeme}
     volumes:
       # Configs e logs ficam no host
       - ./data/urt/q3ut4/server.cfg:/home/urt/q3ut4/server.cfg

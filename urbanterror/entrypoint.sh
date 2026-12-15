@@ -15,6 +15,16 @@ echo "========================================="
 
 cd "$URT_BASE"
 
+# Valores do .env -> q3ut4/stack_env.cfg (executado DEPOIS do server.cfg, então vence)
+q() { printf '%s' "$1" | tr -d '"\r\n;'; }
+{
+    echo "// GERADO AUTOMATICAMENTE a cada start a partir do .env - não edite."
+    echo "set sv_hostname \"$(q "${URT_HOSTNAME:-Gaming Stack - Urban Terror}")\""
+    echo "set rconpassword \"$(q "${RCON_PASSWORD:-changeme}")\""
+    echo "set g_password \"$(q "${URT_PASSWORD:-}")\""
+    echo "set sv_maxclients \"$(q "${URT_MAXCLIENTS:-12}")\""
+} > "$URT_BASE/q3ut4/stack_env.cfg"
+
 # Garante que o symlink de homepath existe
 mkdir -p /home/urt/.q3a/q3ut4/logs
 ln -sf /home/urt/q3ut4/logs /home/urt/.q3a/q3ut4/logs 2>/dev/null || true
@@ -32,6 +42,7 @@ while true; do
         +set net_port "$URT_PORT" \
         +set com_hunkmegs 128 \
         +exec "$URT_CONFIG" \
+        +exec stack_env.cfg \
         || true
 
     echo "[WARN] Servidor UrT encerrado. Reiniciando em 5s..."

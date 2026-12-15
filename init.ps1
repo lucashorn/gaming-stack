@@ -17,7 +17,19 @@ Ensure "data/web/cs_stats.json" "{}"
 Ensure "data/css/cstrike/cfg/boot_map.txt" "de_dust2"
 if (-not (Test-Path ".env")) { Copy-Item ".env.example" ".env" }
 
+# Preenche SERVER_IP no .env com o IP da máquina, se ainda estiver vazio.
+$envText = Get-Content ".env" -Raw
+if ($envText -match "(?m)^SERVER_IP=\s*$") {
+    $ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+           Where-Object { $_.IPAddress -notlike "127.*" -and $_.IPAddress -notlike "169.254.*" -and $_.InterfaceAlias -notlike "*WSL*" -and $_.InterfaceAlias -notlike "*vEthernet*" } |
+           Select-Object -First 1).IPAddress
+    if ($ip) {
+        $envText = $envText -replace "(?m)^SERVER_IP=\s*$", "SERVER_IP=$ip"
+        [IO.File]::WriteAllText((Join-Path $PWD ".env"), $envText)
+        Write-Host "SERVER_IP preenchido automaticamente com $ip (confira no .env)."
+    }
+}
+
 Write-Host "OK. Próximos passos:"
-Write-Host "  1) Edite .env (RCON_PASSWORD) e as senhas em data/*/server.cfg"
-Write-Host "  2) Edite sv_downloadurl em data/css/cstrike/cfg/server.cfg"
-Write-Host "  3) docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build"
+Write-Host "  1) Edite o .env: RCON_PASSWORD, ADMIN_PASSWORD, SERVER_IP e os opcionais"
+Write-Host "  2) docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build"

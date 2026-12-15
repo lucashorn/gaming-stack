@@ -20,12 +20,12 @@ Stack completa para hospedar servidores de jogos entre amigos, com painel web de
 - [O que é](#-o-que-é)
 - [Importante: o que NÃO está neste repositório](#%EF%B8%8F-importante-o-que-não-está-neste-repositório)
 - [Dependências](#-dependências)
+- [Configuração (.env) — faça antes do start](#%EF%B8%8F-configuração-env--faça-antes-do-start)
 - [Instalação no Linux](#-instalação-no-linux)
 - [Instalação no Windows](#-instalação-no-windows)
-- [Configuração](#%EF%B8%8F-configuração)
 - [Uso do dia a dia](#-uso-do-dia-a-dia)
 - [Mapas customizados (FastDL)](#%EF%B8%8F-mapas-customizados-fastdl)
-- [Plugins opcionais (GunGame / CSSDM)](#-plugins-opcionais-gungame--cssdm)
+- [Modos GunGame e Deathmatch](#-modos-gungame-e-deathmatch)
 - [Estrutura do projeto](#-estrutura-do-projeto)
 - [Solução de problemas](#-solução-de-problemas)
 
@@ -71,6 +71,47 @@ Ao fazer o build você aceita os termos de uso de cada um (Steam Subscriber Agre
 
 ---
 
+## ⚙️ Configuração (.env) — faça antes do start
+
+Toda a configuração fica em **um único arquivo: `.env`**. A cada start, os containers aplicam esses valores sozinhos nos servidores (senha RCON, IP do FastDL, nomes…) — **você não precisa editar nenhum `.cfg`** para isso.
+
+O `init.sh` / `init.ps1` (passo 3 de cada guia abaixo) cria o `.env` a partir do `.env.example`, já com exemplos. Abra o `.env` e ajuste:
+
+### Obrigatório
+
+| Variável | O que é | Exemplo |
+|---|---|---|
+| `RCON_PASSWORD` | Senha RCON dos dois servidores; o painel usa para controlá-los. **Troque!** | `RCON_PASSWORD=Xk29!fjq` |
+| `ADMIN_PASSWORD` | Senha das ações de admin do painel (resetar votos, iniciar servidor). **Troque!** | `ADMIN_PASSWORD=outra-senha` |
+| `SERVER_IP` | IP ou domínio que os jogadores usam para alcançar a máquina. Monta o FastDL `http://SERVER_IP:8085/cstrike/`. O `init` tenta preencher sozinho; confira. | `192.168.0.10` ou `meuserver.com.br` |
+
+### Opcional (já vêm com exemplo)
+
+| Variável | O que faz | Padrão |
+|---|---|---|
+| `CSS_HOSTNAME` | Nome do CS:S na lista de servidores | `Gaming Stack - CS:S` |
+| `CSS_MAP` | Mapa inicial do CS:S | `de_dust2` |
+| `CSS_MAXPLAYERS` | Máximo de jogadores no CS:S | `14` |
+| `CSS_SV_PASSWORD` | Senha para entrar no CS:S (vazio = público) | vazio |
+| `UPDATE_ON_START` | `1` = atualiza o CS:S via SteamCMD a cada start | `0` |
+| `URT_HOSTNAME` | Nome do Urban Terror | `Gaming Stack - Urban Terror` |
+| `URT_MAXCLIENTS` | Máximo de jogadores no UrT | `12` |
+| `URT_PASSWORD` | Senha para entrar no UrT (vazio = público) | vazio |
+
+> Depois de mudar o `.env`, reinicie para aplicar: `./manage.sh stop && ./manage.sh start` (Linux) ou `docker compose down` + `up -d` (Windows).
+
+### Ajustes avançados (opcional)
+
+| O quê | Onde |
+|---|---|
+| Regras do UrT (gametype, limites…) | `data/urt/q3ut4/server.cfg` |
+| Rotação de mapas | `data/css/cstrike/mapcycle.txt`, `data/urt/q3ut4/mapcycle.txt` |
+| Regras WarMod (MR5, MR12…) | `data/css/cstrike/cfg/warmod/` |
+| Configurações de GunGame / CSSDM | `data/css/cstrike/cfg/gungame/`, `data/css/cstrike/cfg/cssdm/` |
+| Admins do SourceMod | `data/css/cstrike/addons/sourcemod/configs/admins_simple.ini` (criado no 1º boot) |
+
+---
+
 ## 🐧 Instalação no Linux
 
 Testado em Ubuntu 20.04 / 22.04 e Debian 11 / 12.
@@ -112,7 +153,9 @@ cd gaming-stack
 
 O script cria os arquivos de dados vazios que o Compose monta como volume (se eles não existissem, o Docker criaria *pastas* no lugar) e copia `.env.example` para `.env`.
 
-### 4. Configure (senha RCON e IP) — veja [Configuração](#%EF%B8%8F-configuração)
+### 4. Configure o `.env`
+
+Abra o `.env` e defina senhas, `SERVER_IP` e opcionais — veja [Configuração](#%EF%B8%8F-configuração-env--faça-antes-do-start). **Faça isso antes do passo 5.**
 
 ### 5. Construa e suba
 
@@ -165,7 +208,9 @@ cd gaming-stack
 powershell -ExecutionPolicy Bypass -File .\init.ps1
 ```
 
-### 4. Configure (senha RCON e IP) — veja [Configuração](#%EF%B8%8F-configuração)
+### 4. Configure o `.env`
+
+Abra o `.env` e defina senhas, `SERVER_IP` e opcionais — veja [Configuração](#%EF%B8%8F-configuração-env--faça-antes-do-start). **Faça isso antes do passo 5.**
 
 ### 5. Construa e suba
 
@@ -186,47 +231,6 @@ Dica: para não digitar os dois `-f` sempre, defina a variável de ambiente
 - Libere as portas no **Firewall do Windows** (Entrada: UDP/TCP 27015 e 27960, TCP 8085).
 
 > Alternativa mais fiel ao Linux: instale uma distro Ubuntu no WSL 2 e siga o [guia Linux](#-instalação-no-linux) dentro dela.
-
----
-
-## ⚙️ Configuração
-
-Faça isso **antes** do primeiro `start`.
-
-### 1. Senha RCON (obrigatório)
-
-O painel controla os servidores por RCON. A senha padrão é `changeme` — **troque por uma senha sua nos 3 lugares**:
-
-| Arquivo | Linha |
-|---|---|
-| `.env` | `RCON_PASSWORD=...` |
-| `data/css/cstrike/cfg/server.cfg` | `rcon_password "..."` |
-| `data/urt/q3ut4/server.cfg` | `set rconpassword "..."` |
-
-Também troque `rcon_password` em `data/css/cstrike/cfg/warmod/server_info.cfg`.
-
-Defina também `ADMIN_PASSWORD` no `.env`: é a senha das ações administrativas do painel (resetar votação, iniciar servidor).
-
-### 2. IP do FastDL (obrigatório para mapas customizados)
-
-Em `data/css/cstrike/cfg/server.cfg`:
-
-```
-sv_downloadurl "http://SEU_IP:8085/cstrike/"
-```
-
-Troque `SEU_IP` pelo IP da máquina que roda o Docker (ex.: `192.168.0.10`, ou o IP público/domínio).
-
-### 3. Opcional
-
-| O quê | Onde |
-|---|---|
-| Nome do servidor CS:S | `hostname` em `data/css/cstrike/cfg/server.cfg` |
-| Nome/regras do Urban Terror | `data/urt/q3ut4/server.cfg` |
-| Mapa inicial e max. jogadores do CS:S | `CSS_MAP` / `CSS_MAXPLAYERS` no `.env` |
-| Rotação de mapas | `data/css/cstrike/mapcycle.txt`, `data/urt/q3ut4/mapcycle.txt` |
-| Regras WarMod (MR5, MR12…) | `data/css/cstrike/cfg/warmod/` |
-| Admins do SourceMod | `data/css/cstrike/addons/sourcemod/configs/admins_simple.ini` (criado no 1º boot) |
 
 ---
 
@@ -262,7 +266,7 @@ git pull
 ./manage.sh rebuild
 ```
 
-**Atualizar o CS:S** (quando a Valve lançar patch): adicione `UPDATE_ON_START=1` em `environment` do serviço `css-server` (atualiza via SteamCMD a cada start) ou reconstrua sem cache: `docker compose build --no-cache css-server`.
+**Atualizar o CS:S** (quando a Valve lançar patch): defina `UPDATE_ON_START=1` no `.env` e reinicie, ou reconstrua sem cache: `docker compose build --no-cache css-server`.
 
 ---
 
@@ -279,9 +283,13 @@ Como funciona:
 
 > Os mapas oficiais do CS:S (`de_dust2`, `de_inferno`…) já vêm com o servidor. Os mapas customizados pertencem aos seus respectivos autores; verifique as licenças de cada um antes de redistribuir.
 
-## 🔌 Plugins opcionais (GunGame / CSSDM)
+## 🔫 Modos GunGame e Deathmatch
 
-As configurações de **GunGame** (`data/css/cstrike/cfg/gungame/`) e **CSSDM** (`data/css/cstrike/cfg/cssdm/`) estão no repositório, mas os plugins em si são de terceiros e **não** são instalados automaticamente. Se quiser usar os modos GunGame/Deathmatch, baixe os plugins nos fóruns da [AlliedModders](https://forums.alliedmods.net/) e coloque os `.smx`/extensões em `data/css/cstrike/addons/sourcemod/{plugins,extensions}/` (e `gamedata`/`translations` correspondentes). O plugin `mapmode_switch` ajusta o WarMod automaticamente quando o mapa termina em `_gg` ou `_dm`.
+Os plugins **GunGame:SM** e **CSSDM** (de terceiros, licença GPL) já vêm junto em `css-server/mods/` e são instalados automaticamente no 1º boot, junto com as configs em `data/css/cstrike/cfg/{gungame,cssdm}/` e os sons do GunGame no FastDL. Não há nada para instalar à parte.
+
+- Mapas terminados em **`_gg`** (ex.: `de_dust2_cc_gg`) rodam como GunGame; mapas terminados em **`_dm`** (ex.: `de_dust2_cc_dm`), como Deathmatch. O plugin `mapmode_switch` desliga o WarMod nesses modos e religa nos demais.
+- Esses mapas estão em `web-panel/app/cstrike/maps/` (veja [Mapas customizados](#%EF%B8%8F-mapas-customizados-fastdl)).
+- Nenhum código novo é necessário: escolha o mapa pelo painel ou com `./manage.sh css-map de_dust2_cc_gg`.
 
 ---
 
@@ -296,8 +304,9 @@ gaming-stack/
 ├── .env.example                # Variáveis (senha RCON, mapa inicial…)
 ├── css-server/
 │   ├── Dockerfile              # SteamCMD + Metamod + SourceMod + compila plugins
-│   ├── entrypoint.sh
-│   └── plugins/                # Fontes dos plugins SourceMod próprios
+│   ├── entrypoint.sh           # Gera zz_stack_env.cfg a partir do .env
+│   ├── plugins/                # Fontes dos plugins SourceMod próprios
+│   └── mods/                   # GunGame:SM + CSSDM (terceiros, GPL)
 ├── urbanterror/
 │   ├── Dockerfile              # Baixa o Urban Terror do CDN oficial
 │   └── entrypoint.sh
@@ -317,9 +326,10 @@ gaming-stack/
 | `permission denied` ao usar docker (Linux) | `sudo usermod -aG docker $USER` e faça logout/login |
 | Docker criou *pastas* no lugar de `urban.db`, `votes.json`… | Rode `docker compose down`, apague essas pastas em `data/web/` e rode `./init.sh` de novo |
 | Build do CS:S falha no SteamCMD | Tente de novo (`./manage.sh build`); os servidores da Steam às vezes oscilam |
-| Jogadores não baixam os mapas | Confira `sv_downloadurl` e se a porta `8085` está liberada |
+| Jogadores não baixam os mapas | Confira `SERVER_IP` no `.env` (reinicie após mudar) e se a porta `8085` está liberada |
 | Painel não consegue reiniciar servidores | O container precisa do `/var/run/docker.sock` (já configurado no compose) |
 | CS:S não aparece na busca da LAN (Windows) | Esperado no modo Docker Desktop; conecte direto por IP |
+| Troquei algo no `.env` e nada mudou | Reinicie os containers (`./manage.sh restart` não relê o `.env`; use `stop` + `start`) |
 | `docker compose` não entende `!reset` | Atualize o Docker Compose para 2.24+ |
 | Scripts `.sh` com `^M` / `bad interpreter` | Final de linha CRLF; rode `git config core.autocrlf false` e clone de novo |
 

@@ -51,6 +51,26 @@ cp -f /home/steam/custom/plugins/*.smx /home/steam/css/cstrike/addons/sourcemod/
 cp -n /home/steam/custom/translations/* /home/steam/css/cstrike/addons/sourcemod/translations/ 2>/dev/null || true
 cp -n /home/steam/custom/configs/* /home/steam/css/cstrike/addons/sourcemod/configs/ 2>/dev/null || true
 
+# ------------------------------------------------------------
+# Valores do .env -> cfg/zz_stack_env.cfg (executado ao final de server.cfg
+# e do on_server_start do WarMod, então sempre vence). Aspas são removidas
+# dos valores para não quebrar a sintaxe do cfg.
+# ------------------------------------------------------------
+q() { printf '%s' "$1" | tr -d '"\r\n;'; }
+ENV_CFG="/home/steam/css/cstrike/cfg/zz_stack_env.cfg"
+{
+    echo "// GERADO AUTOMATICAMENTE a cada start a partir do .env - não edite."
+    echo "hostname \"$(q "${CSS_HOSTNAME:-Gaming Stack - CS:S}")\""
+    echo "rcon_password \"$(q "${RCON_PASSWORD:-changeme}")\""
+    echo "sv_password \"$(q "${CSS_SV_PASSWORD:-}")\""
+    if [ -n "${SERVER_IP:-}" ]; then
+        echo "sv_downloadurl \"http://$(q "$SERVER_IP"):${WEB_PORT:-8085}/cstrike/\""
+    else
+        echo "// SERVER_IP não definido no .env: FastDL desativado (jogadores não baixam mapas custom)."
+    fi
+} > "$ENV_CFG"
+[ -n "${SERVER_IP:-}" ] || echo "[WARN] SERVER_IP não definido no .env - FastDL de mapas desativado."
+
 # Aguarda o web-panel terminar de popular o volume compartilhado de mapas
 # (web-panel sobe primeiro via depends_on e copia os mapas no seu startup).
 # Espera pelo arquivo .ready em vez de só "pasta não-vazia": num volume novo

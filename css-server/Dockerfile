@@ -62,6 +62,9 @@ RUN set -e; \
         cp disabled/$p.smx . ; \
     done
 
+# GunGame:SM e CSSDM (plugins de terceiros, GPL) - necessários para os modos _gg / _dm
+COPY --chown=steam:steam mods/ /home/steam/css/cstrike/
+
 COPY --chown=steam:steam plugins/ /tmp/plugins/
 RUN set -e; \
     SCR=/home/steam/css/cstrike/addons/sourcemod/scripting; \

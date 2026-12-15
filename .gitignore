@@ -6,6 +6,7 @@ data/web/*.db
 data/web/*.json
 data/web/avatars/
 data/css/cstrike/cfg/boot_map.txt
+data/css/cstrike/cfg/zz_stack_env.cfg
 data/css/cstrike/addons/
 data/css/cstrike/logs/
 data/css/cstrike/maps/
