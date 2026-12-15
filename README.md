@@ -53,7 +53,7 @@ Este repositório contém **apenas o código e as configurações** — o "cére
 | Metamod:Source e SourceMod | [AlliedModders](https://www.sourcemod.net) | build do `css-server` |
 | Urban Terror 4.3.4 (~1.4 GB) | [FrozenSand / urbanterror.info](https://www.urbanterror.info/downloads/) | build do `urbanterror` |
 
-Ao fazer o build você aceita os termos de uso de cada um (Steam Subscriber Agreement para o servidor da Valve, licença do Urban Terror etc.). Também **não** estão incluídos: mapas customizados, thumbnails de mapas/logos dos jogos, bancos de dados, avatares e logs.
+Ao fazer o build você aceita os termos de uso de cada um (Steam Subscriber Agreement para o servidor da Valve, licença do Urban Terror etc.). Também **não** estão incluídos: thumbnails de mapas/logos dos jogos, bancos de dados, avatares e logs. Os mapas customizados comunitários estão incluídos (veja [Mapas customizados](#%EF%B8%8F-mapas-customizados-fastdl)).
 
 ## 🧰 Dependências
 
@@ -65,7 +65,7 @@ Ao fazer o build você aceita os termos de uso de cada um (Steam Subscriber Agre
 | **WSL 2** (só Windows) | Backend do Docker Desktop e para usar `manage.sh` | Windows 10 22H2 / 11 |
 | Internet no build | Baixar CS:S, SourceMod e Urban Terror | — |
 
-**Recursos recomendados:** ~10 GB livres em disco (imagens + jogos), 4 GB de RAM, 2 vCPUs.
+**Recursos recomendados:** ~12 GB livres em disco (imagens + jogos), 4 GB de RAM, 2 vCPUs.
 
 **Portas a liberar no firewall/roteador** (para jogar de fora da sua rede): `27015` (TCP+UDP), `27960` (TCP+UDP) e `8085` (TCP).
 
@@ -268,16 +268,16 @@ git pull
 
 ## 🗺️ Mapas customizados (FastDL)
 
-Mapas de terceiros não são distribuídos aqui. Para adicionar os seus:
+Os mapas comunitários usados no servidor já vêm no repositório, em `web-panel/app/cstrike/maps/` (de_mirage, de_cache, versões `_cc`, de_cbble_go, fy_pool_day, de_dust2_onlya…). Como o GitHub limita arquivos a 100 MB, eles ficam como **`.bsp.bz2`**; o painel descompacta no primeiro start (leva alguns minutos e ~1 GB de disco).
 
-1. Coloque os `.bsp` (e `.nav`, `.txt` se houver) em `web-panel/app/cstrike/maps/`.
-2. `./manage.sh rebuild`.
+Como funciona:
 
-O painel copia os mapas para um volume compartilhado (o CS:S os carrega) e os serve por HTTP em `http://SEU_IP:8085/cstrike/` para os jogadores baixarem (FastDL).
+1. No start, o painel descompacta os `.bsp.bz2` e copia os `.bsp`/`.nav`/`.txt` para um volume compartilhado, de onde o CS:S os carrega.
+2. Ele serve a pasta por HTTP em `http://SEU_IP:8085/cstrike/` (FastDL). Os jogadores baixam o `.bz2` automaticamente, que é bem menor.
 
-Depois adicione os nomes em `data/css/cstrike/mapcycle.txt`.
+**Adicionar um mapa seu:** coloque o `.bsp` (e `.nav`, se houver) em `web-panel/app/cstrike/maps/`, rode `./manage.sh rebuild` e inclua o nome em `data/css/cstrike/mapcycle.txt`. Para versionar no git, comprima antes (`bzip2 -k meu_mapa.bsp`) — o `.gitignore` ignora os `.bsp` crus.
 
-> Os mapas oficiais do CS:S (`de_dust2`, `de_inferno`…) já vêm com o servidor.
+> Os mapas oficiais do CS:S (`de_dust2`, `de_inferno`…) já vêm com o servidor. Os mapas customizados pertencem aos seus respectivos autores; verifique as licenças de cada um antes de redistribuir.
 
 ## 🔌 Plugins opcionais (GunGame / CSSDM)
 

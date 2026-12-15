@@ -9,14 +9,13 @@ data/css/cstrike/cfg/boot_map.txt
 data/css/cstrike/addons/
 data/css/cstrike/logs/
 data/css/cstrike/maps/
-data/css/cstrike/sound/
 data/css/backups/
 data/urt/q3ut4/logs/
 *.log
 
-# Mapas customizados do CS:S (FastDL) - não versionados
-web-panel/app/cstrike/maps/*
-!web-panel/app/cstrike/maps/.gitkeep
+# Mapas do CS:S: o repositório guarda só .bsp.bz2 (limite de 100 MB/arquivo do GitHub).
+# Os .bsp descompactados são gerados no start do painel.
+web-panel/app/cstrike/maps/*.bsp
 
 # Python / SO
 __pycache__/
