@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <script>
+        (function () {
+            const auth = JSON.parse(localStorage.getItem("urban_auth") || "null");
+            if (!auth || !auth.session_token) {
+                window.location.href = "login.html";
+            }
+        })();
+        window.GAME_MODE = "cs";
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS:S Server Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.0.8/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css">
+    <link rel="stylesheet" href="style.css?v=18">
+
+    <style>
+        body.cs-theme {
+            background: #0d1117;
+            background-image: radial-gradient(circle at 20% 30%, rgba(0, 255, 153, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.05) 0%, transparent 40%);
+            color: #c9d1d9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* Override some styles for CS theme */
+        .cs-theme .floating-tools button {
+            background: #161b22 !important;
+            border: 1px solid rgba(0, 255, 153, 0.3) !important;
+        }
+        .cs-theme .floating-tools button:hover {
+            border-color: rgba(0, 255, 153, 0.8) !important;
+            box-shadow: 0 0 15px rgba(0, 255, 153, 0.3) !important;
+            background: rgba(0, 255, 153, 0.1) !important;
+        }
+        .cs-theme .floating-tools button i {
+            color: #00ff99 !important;
+        }
+        .cs-theme .floating-tools button:hover i {
+            text-shadow: 0 0 15px rgba(0, 255, 153, 0.8) !important;
+        }
+        
+        /* Hide Urban Terror server widget */
+        .cs-theme .server-widget {
+            display: none !important;
+        }
+
+        .cs-theme .nav-btn {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            background: rgba(22, 27, 34, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #c9d1d9;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .cs-theme .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .cs-theme .panel-container {
+            background: rgba(22, 27, 34, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(0, 255, 153, 0.3);
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5),
+                0 0 20px rgba(0, 255, 153, 0.1);
+        }
+
+        .cs-theme .panel-header {
+            margin-bottom: 40px;
+        }
+
+        .cs-theme .panel-header i {
+            font-size: 4em;
+            color: #00ff99;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 255, 153, 0.5);
+        }
+
+        .cs-theme .panel-header h1 {
+            font-size: 2.5em;
+            font-weight: 800;
+            color: white;
+        }
+
+        .cs-theme .panel-header p {
+            color: #8b949e;
+            font-size: 1.1em;
+            margin-top: 10px;
+        }
+
+        .cs-theme .start-btn {
+            background: linear-gradient(135deg, #00ff99 0%, #00cc7a 100%);
+            color: #0d1117;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 50px;
+            font-size: 1.5em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px rgba(0, 255, 153, 0.3);
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .cs-theme .start-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 255, 153, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .cs-theme .start-btn:disabled {
+            background: #30363d;
+            color: #8b949e;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .cs-theme .stop-btn {
+            background: linear-gradient(135deg, #ff4d4d 0%, #cc0000 100%);
+            box-shadow: 0 10px 20px rgba(255, 77, 77, 0.3);
+            color: white;
+        }
+
+        .cs-theme .stop-btn:hover {
+            box-shadow: 0 15px 30px rgba(255, 77, 77, 0.4);
+        }
+    </style>
+</head>
+
+<body class="cs-theme">
+
+    <a href="select.html" class="nav-btn">
+        <i class="fas fa-arrow-left"></i> Voltar
+    </a>
+
+    <!-- Widget de Autenticação -->
+    <div id="authWidget" class="auth-widget">
+        <div id="authLoggedOut">
+            <button onclick="openAuthModal()" class="auth-btn"><i class="fas fa-sign-in-alt"></i> Entrar / Registrar</button>
+        </div>
+        <div id="authLoggedIn" style="display: none; align-items: center; justify-content: center; gap: 12px;">
+            <span class="auth-welcome">Olá, <strong id="loggedInUsername" style="color: #00ff99;"></strong></span>
+            <span id="linkedPlayerBadge" class="linked-player-badge" style="display: none;"></span>
+            <button onclick="openAccountMgmtModal()" class="auth-icon-btn" title="Gerenciar Conta"><i class="fas fa-user-cog"></i></button>
+            <button onclick="handleLogout()" class="auth-icon-btn" title="Sair"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+    </div>
+
+    <div class="panel-container">
+        <div class="panel-header">
+            <i class="fas fa-server"></i>
+            <h1>Counter-Strike: Source</h1>
+            <p>Gerencie o servidor dedicado competitivo</p>
+        </div>
+
+        <div id="csDashboard" style="margin-bottom: 20px;">
+            <div class="dashboard-stats" style="display: flex; justify-content: center; gap: 20px; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <div class="stat-row">
+                    <label style="color: #8b949e;">Mapa Inicial (Mais Votado):</label>
+                    <span id="topMap" style="color: #00ff99; font-weight: bold; margin-left: 5px;">-</span>
+                </div>
+                <div class="stat-row">
+                    <label style="color: #8b949e;">Total de Votos:</label>
+                    <span id="totalVotes" style="color: white; font-weight: bold; margin-left: 5px;">0</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="map-grid" id="csMapGrid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; margin-bottom: 20px; max-height: 350px; overflow-y: auto; padding-right: 10px;"></div>
+
+        <div style="margin-bottom: 20px; text-align: left; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px;">
+            <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                <input type="checkbox" id="treinoMode" onchange="toggleTreinoMap()" style="width: 20px; height: 20px; cursor: pointer; accent-color: #00ff99;">
+                <span style="font-size: 1.2em; font-weight: 600; color: #00ff99;">Ativar Modo de Treino</span>
+            </label>
+            <div id="treinoMapContainer" style="display: none; margin-top: 15px;">
+                <label style="display: block; margin-bottom: 5px; color: #8b949e;">Mapa de Treino:</label>
+                <select id="treinoMapSelect" style="width: 100%; padding: 10px; border-radius: 5px; background: #161b22; color: white; border: 1px solid rgba(0, 255, 153, 0.3);">
+                    <option value="de_mirage">Mirage</option>
+                    <option value="de_dust2">Dust 2</option>
+                    <option value="de_inferno">Inferno</option>
+                    <option value="de_nuke">Nuke</option>
+                    <option value="de_train">Train</option>
+                    <option value="de_cache">Cache</option>
+                    <option value="de_cbble_go">Cobblestone</option>
+                </select>
+            </div>
+        </div>
+
+        <button id="serverBtn" class="start-btn" onclick="toggleServer()" disabled>
+            <i class="fas fa-spinner fa-spin"></i> Verificando...
+        </button>
+    </div>
+
+    <!-- Ferramentas Flutuantes -->
+    <div class="floating-tools">
+        <button id="myProfileBtn" title="Meu Perfil">
+            <i class="fas fa-user-cog"></i>
+        </button>
+        <button id="historyBtn" title="Histórico">
+            <i class="fas fa-history"></i>
+        </button>
+        <button id="killRankingBtn" title="Ranking">
+            <i class="fas fa-trophy"></i>
+        </button>
+    </div>
+
+    <!-- Modals & Panels -->
+    <div id="modalsContainer"></div>
+    <div id="panelsContainer"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.datatables.net/2.0.8/js/dataTables.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+    <script>
+        const LOCAL_API_URL = window.location.origin.includes("localhost") || window.location.origin.includes("127.0.0.1")
+            ? "http://localhost:8085"
+            : window.location.origin;
+
+        let isServerRunning = false;
+        let btnBusy = false;
+        let changelevelPending = false;
+        let changelevelError = null;
+
+        async function checkStatus() {
+            try {
+                const res = await fetch(`${LOCAL_API_URL}/api/cs/status`);
+                if (res.ok) {
+                    const data = await res.json();
+                    isServerRunning = data.running;
+                    changelevelPending = !!data.changelevel_pending;
+                    changelevelError = data.changelevel_error || null;
+                    updateBtnUI();
+                }
+            } catch (err) {
+                console.error("Erro ao checar status", err);
+            }
+        }
+
+        function updateBtnUI() {
+            // Enquanto o toggleServer() está com uma ação em andamento (start/stop),
+            // não deixa o poll de status de fundo (nem o pollUntilStatus) sobrescrever
+            // o botão de volta pro texto padrão - o servidor pode continuar de boot
+            // por bem mais tempo que um único check.
+            if (btnBusy) return;
+            const btn = document.getElementById("serverBtn");
+            btn.disabled = false;
+            if (isServerRunning) {
+                btn.className = "start-btn stop-btn";
+                btn.innerHTML = '<i class="fas fa-power-off"></i> Desligar Servidor';
+            } else {
+                btn.className = "start-btn";
+                btn.innerHTML = '<i class="fas fa-play"></i> Iniciar Servidor';
+            }
+        }
+
+        function toggleTreinoMap() {
+            const isChecked = document.getElementById("treinoMode").checked;
+            document.getElementById("treinoMapContainer").style.display = isChecked ? "block" : "none";
+        }
+
+        async function pollUntilStatus(targetRunning, maxAttempts, intervalMs) {
+            for (let i = 0; i < maxAttempts; i++) {
+                await new Promise(r => setTimeout(r, intervalMs));
+                await checkStatus();
+                if (isServerRunning === targetRunning) return true;
+            }
+            return false;
+        }
+
+        // Igual ao pollUntilStatus, mas pra quem tá iniciando também espera o
+        // changelevel do mapa votado terminar (ou falhar) - senão o painel
+        // avisa "sucesso" antes do mapa certo ter sido aplicado de verdade.
+        async function pollUntilServerReady(maxAttempts, intervalMs) {
+            for (let i = 0; i < maxAttempts; i++) {
+                await new Promise(r => setTimeout(r, intervalMs));
+                await checkStatus();
+                if (isServerRunning && !changelevelPending) return true;
+            }
+            return isServerRunning && !changelevelPending;
+        }
+
+        async function toggleServer() {
+            const wasStarting = !isServerRunning;
+            btnBusy = true;
+            const btn = document.getElementById("serverBtn");
+            btn.disabled = true;
+            btn.innerHTML = wasStarting
+                ? '<i class="fas fa-spinner fa-spin"></i> Iniciando... (pode levar alguns minutos num boot frio)'
+                : '<i class="fas fa-spinner fa-spin"></i> Processando...';
+
+            const endpoint = wasStarting ? "/api/cs/start" : "/api/cs/stop";
+
+            let bodyData = {};
+            if (wasStarting) {
+                const isTreino = document.getElementById("treinoMode") && document.getElementById("treinoMode").checked;
+                if (isTreino) {
+                    bodyData.map = document.getElementById("treinoMapSelect").value;
+                    bodyData.config = "treino";
+                }
+            }
+
+            try {
+                const response = await fetch(`${LOCAL_API_URL}${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(bodyData)
+                });
+
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === "success") {
+                        // Container frio pode levar bem mais que alguns segundos pra
+                        // sincronizar mapas + subir o srcds - espera de verdade em vez
+                        // de checar uma única vez e voltar o botão pro estado antigo.
+                        const confirmed = wasStarting
+                            ? await pollUntilServerReady(150, 2000)
+                            : await pollUntilStatus(false, 15, 1000);
+
+                        if (wasStarting && changelevelError) {
+                            Swal.fire({
+                                title: 'Servidor no ar, mas...',
+                                text: changelevelError,
+                                icon: 'warning',
+                                background: '#161b22',
+                                color: '#c9d1d9',
+                                confirmButtonColor: '#00ff99'
+                            });
+                        } else {
+                            Swal.fire({
+                                title: confirmed ? 'Sucesso!' : 'Ainda processando...',
+                                text: confirmed ? data.message : 'O comando foi enviado, mas o servidor ainda não confirmou o novo estado. Aguarde mais um pouco.',
+                                icon: confirmed ? 'success' : 'info',
+                                background: '#161b22',
+                                color: '#c9d1d9',
+                                confirmButtonColor: '#00ff99',
+                                timer: confirmed ? 2000 : undefined,
+                                showConfirmButton: !confirmed
+                            });
+                        }
+                    } else {
+                        throw new Error(data.message || "Erro desconhecido");
+                    }
+                } else {
+                    const errText = await response.text();
+                    throw new Error(errText || `Erro HTTP: ${response.status}`);
+                }
+            } catch (error) {
+                Swal.fire({
+                    title: 'Erro!',
+                    text: error.message || 'Falha ao comunicar com o backend.',
+                    icon: 'error',
+                    background: '#161b22',
+                    color: '#c9d1d9',
+                    confirmButtonColor: '#ff5555'
+                });
+            } finally {
+                btnBusy = false;
+                updateBtnUI();
+            }
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 5000);
+    </script>
+
+    <!-- Loader Dinâmico do UrbanVote/GamePortal -->
+    <script src="js/loader.js?v=18"></script>
+    <script src="js/cs_votes.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,12 @@
+// Override por-mapa do GunGame para de_dust2_cc_gg.
+// Lido automaticamente pelo gungame_config.smx (OnConfigsExecuted) alem do
+// cfg/gungame/css/gungame.config.txt base, que fica com "Enabled" "0".
+"GunGame.Config"
+{
+    "Config"
+    {
+        "Enabled" "1"
+        "FFA" "1"
+        "WarmupEnabled" "0"
+    }
+}

@@ -1,0 +1,5 @@
+ut4_turnpike
+{
+	timelimit 5
+	fraglimit 10
+}

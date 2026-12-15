@@ -1,0 +1,17 @@
+# Override para Docker Desktop (Windows / macOS), onde network_mode: host
+# não expõe as portas no seu PC. Uso:
+#   docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
+# Requer Docker Compose >= 2.24 (por causa do "!reset").
+# Obs.: nesse modo a busca de servidores na LAN (broadcast) pode não listar o CS:S;
+# conecte direto por IP.
+services:
+  css-server:
+    network_mode: !reset null
+    networks:
+      - gaming-net
+    ports:
+      - "27015:27015/udp"
+      - "27015:27015/tcp"
+  web-panel:
+    environment:
+      - CS_RCON_HOST=css-server

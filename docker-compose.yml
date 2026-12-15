@@ -1,0 +1,152 @@
+# ============================================================
+# GAMING STACK - CS:S + Urban Terror + Painel Web
+# ============================================================
+# Para subir tudo:  docker compose up -d
+# Para parar tudo:  docker compose down
+# Logs em tempo real: docker compose logs -f
+# ============================================================
+#
+# ⚙️  CONFIGURE ANTES DE SUBIR:
+#   1) Rode ./init.sh (Linux/WSL) ou .\init.ps1 (Windows) uma vez
+#   2) Copie .env.example para .env e defina RCON_PASSWORD
+#   3) Edite o sv_downloadurl em data/css/cstrike/cfg/server.cfg
+#      → sv_downloadurl "http://SEU_IP:8085/cstrike/"
+#   Windows/macOS (Docker Desktop): use também o override
+#      docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d
+# ============================================================
+
+services:
+
+  # ----------------------------------------------------------
+  # Servidor Counter-Strike: Source
+  # ----------------------------------------------------------
+  css-server:
+    build:
+      context: ./css-server
+      dockerfile: Dockerfile
+    container_name: css-server
+    restart: unless-stopped
+    # network_mode: host em vez de bridge - sem isso o broadcast UDP da busca
+    # de servidor LAN não atravessa o NAT do Docker e o server não aparece na
+    # listagem local (conectar direto por IP sempre funcionou normalmente).
+    # Com host, "ports:" abaixo não se aplica mais (o processo já bind direto
+    # nas portas do host).
+    network_mode: host
+    volumes:
+      # Configs e logs ficam no host para fácil edição
+      - ./data/css/cstrike/cfg:/home/steam/css/cstrike/cfg
+      - ./data/css/cstrike/logs:/home/steam/css/cstrike/logs
+      - ./data/css/cstrike/mapcycle.txt:/home/steam/css/cstrike/mapcycle.txt
+      - ./data/css/cstrike/addons:/home/steam/css/cstrike/addons
+      # Volume compartilhado de mapas: web-panel popula, css-server consome
+      - css-maps:/mnt/css-maps
+    environment:
+      - CSS_MAP=${CSS_MAP:-de_dust2}
+      - CSS_MAXPLAYERS=${CSS_MAXPLAYERS:-14}
+      - CSS_PORT=27015
+    depends_on:
+      - web-panel
+
+  # ----------------------------------------------------------
+  # Servidor Urban Terror 4.3
+  # ----------------------------------------------------------
+  urbanterror:
+    build:
+      context: ./urbanterror
+      dockerfile: Dockerfile
+    container_name: urbanterror
+    restart: unless-stopped
+    ports:
+      - "27960:27960/udp"
+      - "27960:27960/tcp"
+    volumes:
+      # Configs e logs ficam no host
+      - ./data/urt/q3ut4/server.cfg:/home/urt/q3ut4/server.cfg
+      - ./data/urt/q3ut4/mapcycle.txt:/home/urt/q3ut4/mapcycle.txt
+      - ./data/urt/q3ut4/logs:/home/urt/q3ut4/logs
+    networks:
+      - gaming-net
+
+  # ----------------------------------------------------------
+  # Painel Web (Python) - Dashboard + FastDL
+  # Os mapas customizados ficam embutidos nesta imagem.
+  # No startup, copia para o volume compartilhado (css-maps)
+  # para que o cs-server também os tenha disponíveis.
+  # ----------------------------------------------------------
+  web-panel:
+    build:
+      context: ./web-panel
+      dockerfile: Dockerfile
+    container_name: web-panel
+    restart: unless-stopped
+    ports:
+      - "8085:8085"
+    volumes:
+      # Banco de dados e avatars persistem no host
+      - ./data/web/urban.db:/app/urban.db
+      - ./data/web/votes.db:/app/votes.db
+      - ./data/web/avatars:/app/avatars
+      # Stats de kills e votos (JSON) também precisam persistir no host,
+      # senão são perdidos toda vez que o container é recriado
+      - ./data/web/kills_stats.json:/app/kills_stats.json
+      - ./data/web/votes.json:/app/votes.json
+      - ./data/web/cs_stats.json:/app/cs_stats.json
+      - ./data/web/cs_votes.json:/app/cs_votes.json
+      # Logs dos servidores montados para leitura pelo painel
+      - ./data/urt/q3ut4/logs:/mnt/urt-logs:ro
+      - ./data/css/cstrike/logs:/mnt/css-logs:ro
+      # Config e mapcycle do UrT, com escrita: o painel reescreve isso
+      # ao "iniciar" o servidor com o mapa/config votados
+      - ./data/urt/q3ut4/server.cfg:/mnt/urt-config/server.cfg
+      - ./data/urt/q3ut4/mapcycle.txt:/mnt/urt-config/mapcycle.txt
+      # Mesma ideia pro CS:S: o painel escreve o mapa votado aqui antes de
+      # (re)iniciar o container, e o entrypoint do css-server sobe direto
+      # nesse mapa via "+map" - substitui o RCON changelevel pós-boot pra
+      # evitar trocar de mapa debaixo de quem já conectou (ver css-server/entrypoint.sh)
+      - ./data/css/cstrike/cfg/boot_map.txt:/mnt/css-config/boot_map.txt
+      # Volume compartilhado: web-panel copia os mapas aqui no startup
+      - css-maps:/mnt/css-maps
+      # Socket do Docker: permite o painel dar start/stop/restart real
+      # nos containers css-server e urbanterror (não dá pra matar um
+      # processo de outro container só com pkill/killall).
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      # css-server agora usa network_mode: host (pra aparecer na busca LAN),
+      # então ele não está mais na rede "gaming-net" - o painel precisa
+      # falar com ele pelo host, não pelo nome do serviço.
+      - "host.docker.internal:host-gateway"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8085
+      - BASE_DIR=/app
+      - DB_FILE=/app/urban.db
+      - AVATARS_DIR=/app/avatars
+      - URBAN_LOG_PATH=/mnt/urt-logs/games.log
+      - CS_LOGS_DIR=/mnt/css-logs
+      # Nomes dos serviços no docker-compose: RCON precisa falar com os
+      # containers dos servidores de jogo, não com o loopback do painel.
+      - CS_RCON_HOST=host.docker.internal
+      - URT_RCON_HOST=urbanterror
+      # Mesma senha definida em data/css/cstrike/cfg/server.cfg (rcon_password)
+      # e data/urt/q3ut4/server.cfg (rconpassword). Valor vem do arquivo .env.
+      - RCON_PASSWORD=${RCON_PASSWORD:-changeme}
+      # Senha das ações de admin do painel (resetar votos, etc.)
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-changeme}
+      # Nomes dos containers pro painel controlar via socket do Docker
+      - CS_CONTAINER_NAME=css-server
+      - URT_CONTAINER_NAME=urbanterror
+      - URT_SERVER_CFG_PATH=/mnt/urt-config/server.cfg
+      - URT_MAPCYCLE_PATH=/mnt/urt-config/mapcycle.txt
+      - CS_BOOT_MAP_PATH=/mnt/css-config/boot_map.txt
+    networks:
+      - gaming-net
+
+# Volume nomeado compartilhado entre web-panel e css-server
+# web-panel popula com mapas customizados no startup
+# css-server lê dali antes de iniciar o srcds
+volumes:
+  css-maps:
+
+networks:
+  gaming-net:
+    driver: bridge
