@@ -1,0 +1,94 @@
+﻿"Phrases"
+{
+	"NoRespawn NotInGame"
+	{
+		"en"		"You must be in game to respawn."
+	}
+
+	"NoRespawn Alive"
+	{
+		"en"		"You must be dead to respawn."
+	}
+
+	"NoRespawn Team"
+	{
+		"en"		"You must be on a team to respawn."
+	}
+
+	"NoRespawn Wait"
+	{
+		"#format"	"{1:.1f}"
+		"en"		"You must wait {1} more seconds before respawning."
+	}
+
+	"GunsMenuDisabled"
+	{
+		"en"		"The guns menu command is disabled."
+	}
+
+	"GunsMenuNotAvailable"
+	{
+		"en"		"The guns menu is not available."
+	}
+
+	"GunsMenuAlreadyEnabled"
+	{
+		"en"		"Your guns menu is already enabled."
+	}
+
+	"GunsMenuReactivated"
+	{
+		"en"		"Your guns menu has been enabled for your next respawn."
+	}
+
+	"SayGunsNotify"
+	{
+		"en"		"Say 'guns' in chat to re-enable your menu."
+	}
+
+	"New weapons"
+	{
+		"en"		"New weapons"
+	}
+
+	"Same weapons"
+	{
+		"en"		"Same weapons"
+	}
+
+	"Same weapons every time"
+	{
+		"en"		"Same weapons every time"
+	}
+
+	"Random weapons"
+	{
+		"en"		"Random weapons"
+	}
+
+	"Random weapons every time"
+	{
+		"en"		"Random weapons every time"
+	}
+
+	"Primary weapon"
+	{
+		"en"		"Primary weapon"
+	}
+
+	"Secondary weapon"
+	{
+		"en"		"Secondary weapon"
+	}
+
+	"Welcome Version"
+	{
+		"#format"	"{1:s}"
+		"en"		"Counter-Strike Source: Deathmatch (version {1})"
+	}
+
+	"Welcome Download"
+	{
+		"en"		"Visit http://www.bailopan.net/cssdm to download."
+	}
+}

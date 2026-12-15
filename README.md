@@ -285,7 +285,7 @@ Como funciona:
 
 ## 🔫 Modos GunGame e Deathmatch
 
-Os plugins **GunGame:SM** e **CSSDM** (de terceiros, licença GPL) já vêm junto em `css-server/mods/` e são instalados automaticamente no 1º boot, junto com as configs em `data/css/cstrike/cfg/{gungame,cssdm}/` e os sons do GunGame no FastDL. Não há nada para instalar à parte.
+Os plugins **GunGame:SM** e **CSSDM** (de terceiros; veja [`third-party/LICENSES.md`](third-party/LICENSES.md)) já vêm junto em `css-server/mods/` e são instalados automaticamente no 1º boot, junto com as configs em `data/css/cstrike/cfg/{gungame,cssdm}/` e os sons do GunGame no FastDL. Não há nada para instalar à parte.
 
 - Mapas terminados em **`_gg`** (ex.: `de_dust2_cc_gg`) rodam como GunGame; mapas terminados em **`_dm`** (ex.: `de_dust2_cc_dm`), como Deathmatch. O plugin `mapmode_switch` desliga o WarMod nesses modos e religa nos demais.
 - Esses mapas estão em `web-panel/app/cstrike/maps/` (veja [Mapas customizados](#%EF%B8%8F-mapas-customizados-fastdl)).
@@ -306,13 +306,14 @@ gaming-stack/
 │   ├── Dockerfile              # SteamCMD + Metamod + SourceMod + compila plugins
 │   ├── entrypoint.sh           # Gera zz_stack_env.cfg a partir do .env
 │   ├── plugins/                # Fontes dos plugins SourceMod próprios
-│   └── mods/                   # GunGame:SM + CSSDM (terceiros, GPL)
+│   └── mods/                   # GunGame:SM + CSSDM (binários de terceiros)
 ├── urbanterror/
 │   ├── Dockerfile              # Baixa o Urban Terror do CDN oficial
 │   └── entrypoint.sh
 ├── web-panel/
 │   ├── Dockerfile
 │   └── app/                    # Painel: server.py, core/, cs/, urban/, js/, templates/
+├── third-party/                # Licenças e código-fonte do CSSDM (GPL v2)
 └── data/                       # Configs editáveis (montadas como volume)
     ├── css/cstrike/cfg/        # server.cfg, warmod/, sourcemod/, gungame/, cssdm/
     ├── urt/q3ut4/              # server.cfg, mapcycle.txt
