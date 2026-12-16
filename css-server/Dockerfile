@@ -68,11 +68,21 @@ RUN set -e; \
 #  - GunGame:SM: repositório do autor (altexdim), fixado em um commit; usa os
 #    .smx publicados por ele no próprio repositório
 # ------------------------------------------------------------
-ARG CSSDM_TAG=v2.1.6-git326
+# CSSDM_TAG=latest usa a release mais recente (o FFA do CSSDM altera bytes do jogo e
+# o gamedata precisa acompanhar cada update do CS:S; uma versão velha derruba o
+# servidor com segfault). Se a API do GitHub falhar, cai no valor de CSSDM_FALLBACK.
+ARG CSSDM_TAG=latest
+ARG CSSDM_FALLBACK=v2.1.6-git328
 ARG GUNGAME_COMMIT=f631f436037b3cb1d85af684441dfc66c4614a82
 RUN set -e; \
     cd /home/steam/css/cstrike; \
-    curl -fsSL "https://github.com/alliedmodders/cssdm/releases/download/${CSSDM_TAG}/cssdm-${CSSDM_TAG#v}-sm${SM_BRANCH}-linux.tar.gz" | tar xz; \
+    TAG="$CSSDM_TAG"; \
+    if [ "$TAG" = "latest" ]; then \
+        TAG="$(curl -fsSL https://api.github.com/repos/alliedmodders/cssdm/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n1)" || true; \
+        [ -n "$TAG" ] || TAG="$CSSDM_FALLBACK"; \
+    fi; \
+    echo "[build] CSSDM $TAG"; \
+    curl -fsSL "https://github.com/alliedmodders/cssdm/releases/download/${TAG}/cssdm-${TAG#v}-sm${SM_BRANCH}-linux.tar.gz" | tar xz; \
     mkdir -p /tmp/gungame; \
     curl -fsSL "https://codeload.github.com/altexdim/sourcemod-plugin-gungame/tar.gz/${GUNGAME_COMMIT}" | tar xz -C /tmp/gungame --strip-components=1; \
     cp /tmp/gungame/addons/sourcemod/plugins/gungame*.smx addons/sourcemod/plugins/; \

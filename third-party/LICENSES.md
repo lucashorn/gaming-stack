@@ -9,7 +9,7 @@ licença e os direitos de seus autores, que você aceita ao fazer o build.
 | **Counter-Strike: Source** | Valve, via SteamCMD (AppID 232330) | Proprietária (Steam Subscriber Agreement) |
 | **Urban Terror 4.3.4** | FrozenSand — <https://www.urbanterror.info/downloads/> | Proprietária (FrozenSand) |
 | **Metamod:Source**, **SourceMod** | AlliedModders — <https://www.sourcemod.net> | Zlib/libpng (Metamod), GPL v3 (SourceMod) |
-| **CSSDM** (Deathmatch) | Release oficial `v2.1.6-git326` — <https://github.com/alliedmodders/cssdm/releases> | GPL v2 |
+| **CSSDM** (Deathmatch) | Release oficial mais recente (o build resolve `latest`; fallback `v2.1.6-git328`) — <https://github.com/alliedmodders/cssdm/releases> | GPL v2 |
 | **GunGame:SM** | Repositório do autor (altexdim), commit fixado — <https://github.com/altexdim/sourcemod-plugin-gungame> · tópico <https://forums.alliedmods.net/showthread.php?t=93977> | Não declarada pelo autor |
 
 ## Incluído neste repositório
