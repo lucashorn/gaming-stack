@@ -57,6 +57,14 @@ RUN set -e; \
     SM="$(curl -fsSL https://sm.alliedmods.net/smdrop/${SM_BRANCH}/sourcemod-latest-linux)"; \
     curl -fsSL "https://mms.alliedmods.net/mmsdrop/${SM_BRANCH}/${MM}" | tar xz; \
     curl -fsSL "https://sm.alliedmods.net/smdrop/${SM_BRANCH}/${SM}" | tar xz; \
+    # Os snapshots do SourceMod demoram a receber o gamedata dos updates do CS:S; um \
+    # game.css.txt velho derruba o servidor (CS_SetTeamScore/WarMod). Sobrescreve com o \
+    # da branch principal (mantém o do snapshot se o download falhar). \
+    GD=addons/sourcemod/gamedata/sm-cstrike.games/game.css.txt; \
+    if curl -fsSL "https://raw.githubusercontent.com/alliedmodders/sourcemod/master/gamedata/sm-cstrike.games/game.css.txt" -o /tmp/game.css.txt \
+       && grep -q CTTeamScoreOffset /tmp/game.css.txt; then cp /tmp/game.css.txt "$GD"; \
+    else echo "AVISO: gamedata do cstrike não atualizado"; fi; \
+    rm -f /tmp/game.css.txt; \
     cd addons/sourcemod/plugins; \
     for p in mapchooser randomcycle rockthevote; do \
         cp disabled/$p.smx . ; \

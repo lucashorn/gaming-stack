@@ -325,6 +325,7 @@ gaming-stack/
 | Sintoma | Solução |
 |---|---|
 | Servidor cai em loop (`Segmentation fault`) logo após um update do CS:S, em mapas `_gg` | O FFA do CSSDM altera bytes do jogo e precisa de gamedata novo a cada update da Valve. Reconstrua sem cache para baixar o CSSDM mais recente: `docker compose build --no-cache css-server` e suba de novo. |
+| Servidor cai (`Segmentation fault`) ao trocar de um mapa `_gg`/`_dm` para um mapa normal, logo após um update do CS:S | O gamedata da extensão `cstrike` do SourceMod ficou desatualizado (`CS_SetTeamScore`, chamado pelo WarMod). O build já baixa o gamedata mais recente da AlliedModders; reconstrua sem cache: `docker compose build --no-cache css-server`. |
 | `permission denied` ao usar docker (Linux) | `sudo usermod -aG docker $USER` e faça logout/login |
 | Docker criou *pastas* no lugar de `urban.db`, `votes.json`… | Rode `docker compose down`, apague essas pastas em `data/web/` e rode `./init.sh` de novo |
 | Build do CS:S falha no SteamCMD | Tente de novo (`./manage.sh build`); os servidores da Steam às vezes oscilam |
